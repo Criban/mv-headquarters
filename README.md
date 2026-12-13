@@ -35,7 +35,7 @@ Nach Änderungen an `angular.json` den Entwicklungsserver neu starten (`Strg+C`,
 
 ## BF6-Statistik-Abzug
 
-Beim Seitenaufruf werden die BF6-Statistiken aller öffentlichen Profile geladen. Die Kampfstatistik und der Vergleich mit dem jüngsten Tag vor heute verwenden ausschließlich die gemeinsame Historie aus public/data/bf6-stats-history.json. Die automatische Erfassung speichert diese Datei im Repository; eine Datenbank ist nicht erforderlich. Live-Abrufe im Browser erzeugen keine Tagesstände. API-Ersatzdaten zeigen keinen Vergleich, damit ein älterer Abzug keine irreführenden Rückgänge auslöst. Rhythmus und Verhalten stehen unter [Dateibasierte Historie](docs/history.md).
+Beim Seitenaufruf werden die BF6-Statistiken aller öffentlichen Profile geladen. Die Kampfstatistik und der Vergleich mit dem jüngsten Tag vor heute verwenden ausschließlich die gemeinsame Historie aus public/data/bf6-stats-history.json. Die automatische Erfassung speichert diese Datei im Repository; eine Datenbank ist nicht erforderlich. Live-Abrufe im Browser erzeugen keine Tagesstände. API-Ersatzdaten zeigen keinen Vergleich, damit ein älterer Abzug keine irreführenden Rückgänge auslöst. Abrufe vor 06:00 Uhr Berliner Zeit werden dem Vortag zugeordnet. Rhythmus und Verhalten stehen unter [Dateibasierte Historie](docs/history.md).
 
 Die alten Local-Storage-Schlüssel bf6-stats-history:v1: und bf6-stats-history:v2: werden beim nächsten Seitenaufruf entfernt. Andere Browserdaten bleiben erhalten. Die vom Betreiber gelieferten Historien wurden vorher in die gemeinsame Historie importiert und liegen zusätzlich im Repository. npm run test:history prüft die gemeinsame Historie und die gezielte Bereinigung.
 

@@ -9,6 +9,16 @@ const counter = value => {
 };
 const dayFormat = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' });
 const day = value => dayFormat.format(new Date(value));
+const hourFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', hourCycle: 'h23' });
+
+function historyTimestamp(capturedAt) {
+  const date = new Date(capturedAt);
+  if (Number(hourFormat.format(date)) >= 6) return date.toISOString();
+  const previous = new Date(`${day(date)}T12:00:00Z`);
+  previous.setUTCDate(previous.getUTCDate() - 1);
+  return previous.toISOString();
+}
+const actualTime = reading => Date.parse(reading.capturedAt ?? reading.savedAt);
 
 export function normalizeReading(player) {
   const number = value => {
@@ -30,11 +40,14 @@ export function normalizeReading(player) {
     revives: counter(response.gameModeGroups?.find(group => group.gamemodeName === 'All')?.revives)
   };
   if (killDeath === 0 && !(values.hoursPlayed > 0) && !(values.matchesPlayed > 0)) throw new Error('Empty reading');
-  return { savedAt: new Date(player.capturedAt).toISOString(), values };
+  const capturedAt = new Date(player.capturedAt).toISOString();
+  const savedAt = historyTimestamp(capturedAt);
+  return { savedAt, ...(savedAt !== capturedAt ? { capturedAt } : {}), values };
 }
 
 export function validateReading(reading) {
   if (!reading || reading.source === 'demo' || typeof reading.savedAt !== 'string' || !Number.isFinite(Date.parse(reading.savedAt))) throw new Error('Invalid history date');
+  if (reading.capturedAt !== undefined && (typeof reading.capturedAt !== 'string' || !Number.isFinite(Date.parse(reading.capturedAt)) || historyTimestamp(reading.capturedAt) !== new Date(reading.savedAt).toISOString())) throw new Error('Invalid capture date');
   if (!reading.values || metrics.some(key => reading.values[key] !== null && (typeof reading.values[key] !== 'number' || !Number.isFinite(reading.values[key]) || reading.values[key] < 0))) throw new Error('Invalid history metrics');
   if (reading.values.killDeath === null || (reading.values.accuracy !== null && reading.values.accuracy > 100)) throw new Error('Invalid K/D or accuracy');
   const values = Object.fromEntries(metrics.map(key => [key, reading.values[key]]));
@@ -42,7 +55,7 @@ export function validateReading(reading) {
     if (reading.values[key] !== null && counter(reading.values[key]) !== reading.values[key]) throw new Error('Invalid history counter');
     values[key] = reading.values[key];
   }
-  return { savedAt: new Date(reading.savedAt).toISOString(), ...(['tracker.gg (manuell)', 'unverändert (manuell)'].includes(reading.source) ? { source: reading.source } : {}), values };
+  return { savedAt: new Date(reading.savedAt).toISOString(), ...(reading.capturedAt !== undefined ? { capturedAt: new Date(reading.capturedAt).toISOString() } : {}), ...(['tracker.gg (manuell)', 'unverändert (manuell)'].includes(reading.source) ? { source: reading.source } : {}), values };
 }
 
 /** Retain the latest actual reading per player and Berlin calendar day. */
@@ -57,11 +70,11 @@ export function mergeHistory(history, snapshot, now = new Date()) {
     const readings = previous.map(validateReading);
     if (Object.hasOwn(snapshot.players, name)) readings.push(normalizeReading(snapshot.players[name]));
     const days = new Map();
-    for (const reading of readings.sort((a, b) => Date.parse(a.savedAt) - Date.parse(b.savedAt))) {
-      if (Date.parse(reading.savedAt) > now.getTime()) throw new Error('Future history reading');
+    for (const reading of readings.sort((a, b) => actualTime(a) - actualTime(b))) {
+      if (actualTime(reading) > now.getTime()) throw new Error('Future history reading');
       days.set(day(reading.savedAt), reading);
     }
-    players[name] = [...days.values()];
+    players[name] = [...days.values()].sort((a, b) => Date.parse(a.savedAt) - Date.parse(b.savedAt));
   }
   return { version: 2, generatedAt: now.toISOString(), players };
 }
