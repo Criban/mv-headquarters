@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { SQUAD_VIDEOS, SquadVideo } from '../data/videos';
 
@@ -6,6 +6,7 @@ import { SQUAD_VIDEOS, SquadVideo } from '../data/videos';
   selector: 'app-videos',
   standalone: true,
   templateUrl: './videos.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './videos.component.css',
 })
 export class VideosComponent implements OnDestroy {

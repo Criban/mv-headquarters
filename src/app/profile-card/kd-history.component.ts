@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, computed, ElementRef, input, OnDestroy, output, signal, viewChild } from '@angular/core';
+import { AfterViewInit, Component, computed, ElementRef, input, OnDestroy, output, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import type { StatsSnapshot } from '../services/bf6-stats-history';
 import { combatHistoryChart, combatHistoryReadings, formatKdImpact, historyDateKey, type CombatReading, type KdHistoryPeriod } from './kd-history-chart';
 
@@ -6,6 +6,7 @@ import { combatHistoryChart, combatHistoryReadings, formatKdImpact, historyDateK
   selector: 'app-kd-history',
   standalone: true,
   templateUrl: './kd-history.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './kd-history.component.css'
 })
 export class KdHistoryComponent implements AfterViewInit, OnDestroy {

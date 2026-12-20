@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 import type { PlayerProfile } from '../profile-card/profile-card.component';
@@ -19,6 +19,7 @@ type SquadKdState = { status: 'loading' | 'error' } | { status: 'ready'; value: 
       @else { <span>SQUAD K/D / NICHT VERFÜGBAR</span> }
     </p>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .squad-kd { margin:8px 0 0; color:#d1ddd9; font:500 11px/1.4 'Barlow',sans-serif; letter-spacing:.18em; }
     strong { color:#eff7f3; font-weight:700; }

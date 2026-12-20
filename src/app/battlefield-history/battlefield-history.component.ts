@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, afterRenderEffect, computed, input, model, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, afterRenderEffect, computed, input, model, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import type { PlayerProfile } from '../profile-card/profile-card.component';
 import type { Bf6Stats } from '../services/bf6-stats.service';
@@ -10,6 +10,7 @@ import { historyTotals } from '../data/history-totals';
   standalone: true,
   imports: [NgTemplateOutlet],
   templateUrl: './battlefield-history.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './battlefield-history.component.css'
 })
 export class BattlefieldHistoryComponent {

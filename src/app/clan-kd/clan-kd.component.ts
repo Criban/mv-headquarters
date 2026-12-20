@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import type { PlayerProfile } from '../profile-card/profile-card.component';
@@ -24,6 +24,7 @@ type KdState = { status: 'loading' | 'error' } | { status: 'ready'; value: strin
       @else { <span>K/D NICHT VERFÜGBAR</span> }
     </span>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     :host { display:block; }
     .clan-kd { display:flex; align-items:center; flex-wrap:wrap; gap:6px; color:#eff7f3; font:600 14px/1.3 'Barlow Condensed',sans-serif; letter-spacing:.6px; }

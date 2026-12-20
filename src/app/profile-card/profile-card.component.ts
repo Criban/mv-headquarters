@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, output, signal } from '@angular/core';
+import { Component, effect, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, combineLatest, distinctUntilChanged, map, of, startWith, Subject, switchMap, tap } from 'rxjs';
 import { Bf6StatsService, type Bf6Stats } from '../services/bf6-stats.service';
@@ -27,6 +27,7 @@ export interface PlayerProfile {
   standalone: true,
   imports: [KdHistoryComponent, KdTrendComponent],
   templateUrl: './profile-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './profile-card.component.css'
 })
 export class ProfileCardComponent {

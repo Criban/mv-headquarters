@@ -17,7 +17,7 @@ npm start
 
 Anschließend http://localhost:4200 öffnen. `npm run build` erstellt den Produktionsbuild in `dist/bf6-squad/browser`.
 
-Die passende Node-22-Laufzeit wird als lokale Entwicklungsabhängigkeit installiert. Die npm-Skripte nutzen sie direkt, sodass die globale Node-Installation unverändert bleibt.
+Die passende Node-24-Laufzeit wird als lokale Entwicklungsabhängigkeit installiert. Die npm-Skripte nutzen sie direkt, sodass die globale Node-Installation unverändert bleibt.
 
 Die Profile samt Tracker-Links stehen im typisierten `players`-Array in `src/main.ts`. Das Menü und die Soldatenauswahl stehen in `src/app/app.component.html`. Die wiederverwendbare `ProfileCardComponent` in `src/app/profile-card/` zeigt die Statistikansicht des ausgewählten Spielers. Globale Farben und Layout stehen in `src/styles.css`.
 

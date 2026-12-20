@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, DestroyRef, HostListener, inject, Injector, signal } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, HostListener, inject, Injector, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY } from 'rxjs';
@@ -16,6 +16,7 @@ const LAST_SOLDIER_KEY = 'mv-last-soldier';
   selector: 'app-root',
   standalone: true,
   imports: [ProfileCardComponent, VideosComponent, BattlefieldHistoryComponent, ClanKdComponent, SquadKdComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app.component.html',
 })
 export class AppComponent {

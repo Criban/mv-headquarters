@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-kd-trend',
@@ -9,6 +9,7 @@ import { Component, input } from '@angular/core';
       @if (animated()) { <svg class="shine" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="trend === 'up' ? 'M3 17 L9 11 L12 14 L21 5 M16 5 H21 V10' : 'M3 7 L9 13 L12 10 L21 19 M16 19 H21 V14'" /></svg> }
     </span>
   }`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     :host { display:inline-flex; align-items:center; }
     .trend { display:inline-flex; color:#8cdb96; }
