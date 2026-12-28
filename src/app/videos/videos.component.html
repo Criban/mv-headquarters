@@ -4,15 +4,24 @@
     <h1>UNSERE SHORTS<span>.</span></h1>
     <p class="intro">Momente vom Battlefield. Wähle einen Clip und schau rein.</p>
   </div>
-  <span class="clip-count">{{ videos.length }} CLIPS / YOUTUBE</span>
+  <span class="clip-count">{{ library.videos.length }} CLIPS / YOUTUBE</span>
 </header>
 <div class="video-layout">
   <section class="watch-panel" aria-label="Video ansehen">
     @if (selected(); as currentVideo) {
-    <div class="player-frame">
-      <iframe [src]="playerUrl()" [title]="currentVideo.title + ' – YouTube-Player'"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <div class="player-frame" #frame>
+      @if (showPoster()) {
+        <button class="video-poster" type="button" [attr.aria-label]="currentVideo.title + ' abspielen'" (click)="selectVideo(currentVideo)">
+          <img [src]="'https://i.ytimg.com/vi/' + currentVideo.id + '/hqdefault.jpg'" alt="">
+          <span aria-hidden="true">▶</span>
+        </button>
+      } @else {
+        @for (clip of [currentVideo]; track clip.id) {
+          <iframe [src]="playerUrl()" [title]="clip.title + ' – YouTube-Player'"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        }
+      }
     </div>
     <div class="player-caption" aria-live="polite">
       <div><span class="eyebrow">JETZT AUSGEWÄHLT</span><h2>{{ currentVideo.title }}</h2></div>
@@ -24,24 +33,26 @@
     }
   </section>
   <section class="clip-library" aria-labelledby="clip-library-title">
-    <div class="library-heading"><h2 id="clip-library-title">CLIP AUSWÄHLEN</h2><span>{{ videos.length }} SHORTS</span></div>
+    <div class="library-heading"><h2 id="clip-library-title">CLIP AUSWÄHLEN</h2><span>{{ library.videos.length }} SHORTS</span></div>
     <div class="clip-grid">
-      @for (video of videos; track video.id) {
+      @for (video of library.videos; track video.id) {
+        @let available = library.isAvailable(video);
+        @let isNew = library.isNew(video);
         <button type="button" class="clip" [class.selected]="selected()?.id === video.id"
-          [disabled]="!isAvailable(video)"
+          [disabled]="!available"
           [attr.aria-pressed]="selected()?.id === video.id"
-          [attr.aria-label]="video.title + (isAvailable(video) ? ' ansehen' : ' – Coming soon')"
+          [attr.aria-label]="(isNew ? 'Neu – ' : '') + video.title + (available ? ' ansehen' : ' – Coming soon')"
           (click)="selectVideo(video)">
           <span class="thumbnail">
             <img [src]="'https://i.ytimg.com/vi/' + video.id + '/hqdefault.jpg'" alt="" loading="lazy" width="480" height="360">
-            @if (isAvailable(video)) {
+            @if (available) {
               <span class="play-icon" aria-hidden="true">▶</span>
             } @else {
               <span class="coming-soon">Coming soon</span>
             }
-            <span class="clip-format">SHORT</span>
+            <span class="clip-format" [class.new-clip]="isNew">{{ isNew ? 'NEU' : 'SHORT' }}</span>
           </span>
-          <span class="clip-caption"><strong>{{ video.title }}</strong><span>{{ !isAvailable(video) ? 'COMING SOON' : selected()?.id === video.id ? 'AUSGEWÄHLT' : 'ANSEHEN ↗' }}</span></span>
+          <span class="clip-caption"><strong>{{ video.title }}</strong><span>{{ !available ? 'COMING SOON' : selected()?.id === video.id ? 'AUSGEWÄHLT' : 'ANSEHEN ↗' }}</span></span>
         </button>
       }
     </div>

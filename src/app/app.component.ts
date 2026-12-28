@@ -6,6 +6,7 @@ import { ProfileCardComponent, type PlayerProfile } from './profile-card/profile
 import { Bf6StatsService, type Bf6Stats } from './services/bf6-stats.service';
 import { removeLegacyStatsHistory } from './services/bf6-stats-history';
 import { VideosComponent } from './videos/videos.component';
+import { VideoLibrary } from './videos/video-library';
 import { BattlefieldHistoryComponent } from './battlefield-history/battlefield-history.component';
 import { ClanKdComponent } from './clan-kd/clan-kd.component';
 import { SquadKdComponent } from './clan-kd/squad-kd.component';
@@ -20,6 +21,7 @@ const LAST_SOLDIER_KEY = 'mv-last-soldier';
   templateUrl: './app.component.html',
 })
 export class AppComponent {
+  readonly videoLibrary = inject(VideoLibrary);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   readonly loaderVisible = signal(true);

@@ -63,6 +63,39 @@ const calendarTime = (savedAt: string) => Date.parse(historyDateKey(savedAt) + '
 const validCounter = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 const unknownImpact = (): KdImpact => ({ direction: 'unknown', delta: null, exact: false });
 
+/** Published daily snapshots are sorted, with one entry per Berlin calendar day. */
+export function weeklySummary(days: StatsSnapshot[]) {
+  const end = days.at(-1);
+  if (!end) return null;
+  const baseline = calendarTime(end.savedAt) - 7 * 86400000;
+  const week = days.slice(-8).filter(day => calendarTime(day.savedAt) >= baseline);
+  if (calendarTime(week[0].savedAt) !== baseline) return null;
+
+  function difference(key: 'kills' | 'deaths' | 'matchesPlayed' | 'hoursPlayed') {
+    const first = week[0].values[key];
+    const last = week.at(-1)!.values[key];
+    if (first == null || last == null) return null;
+    let previous = 0;
+    for (const day of week) {
+      const value = day.values[key];
+      if (value == null) continue;
+      if (value < previous || !(key === 'hoursPlayed' ? Number.isFinite(value) : validCounter(value))) return null;
+      previous = value;
+    }
+    return last - first;
+  }
+
+  const kills = difference('kills');
+  const deaths = difference('deaths');
+  const hours = difference('hoursPlayed');
+  return {
+    start: new Date(baseline + 86400000), end: new Date(end.savedAt),
+    kills, deaths, matches: difference('matchesPlayed'),
+    ratio: kills !== null && deaths !== null && deaths > 0 ? kills / deaths : null,
+    minutes: hours === null ? null : Math.round(hours * 60),
+  };
+}
+
 /** Compare cumulative ratios, never daily K/D against a rounded overall ratio. */
 function kdImpact(current: StatsSnapshot, previous?: StatsSnapshot): KdImpact {
   if (!previous) return unknownImpact();

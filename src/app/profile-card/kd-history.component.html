@@ -8,6 +8,22 @@
       <button type="button" [attr.aria-pressed]="period() === option.value" (click)="selectPeriod(option.value)">{{ option.label }}</button>
     }
   </nav>
+  @if (period() === '30') {
+    @if (week(); as summary) {
+      <section class="week" aria-labelledby="week-title">
+        <div><h3 id="week-title">WOCHENRÜCKBLICK</h3><span>{{ summary.dates }}</span></div>
+        <dl>
+          <div><dt>WOCHEN-K/D</dt><dd>{{ formatValue(summary.ratio) }}</dd></div>
+          <div><dt>KILLS</dt><dd>{{ formatCount(summary.kills) }}</dd></div>
+          <div><dt>DEATHS</dt><dd>{{ formatCount(summary.deaths) }}</dd></div>
+          <div><dt>MATCHES</dt><dd>{{ formatCount(summary.matches) }}</dd></div>
+          <div><dt>SPIELZEIT</dt><dd>{{ summary.duration }}</dd></div>
+        </dl>
+      </section>
+    } @else if (selected()) {
+      <p class="empty-note">Für den Wochenrückblick fehlen noch Tagesstände im Abstand von sieben Tagen.</p>
+    }
+  }
   @if (month()) { <button class="detail-button" type="button" (click)="backToOverview()">← Zurück zur Übersicht</button> }
   @if (selected(); as point) {
     <div class="reading" aria-live="polite" aria-atomic="true">

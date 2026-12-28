@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, computed, ElementRef, input, OnDestroy, output, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
-import type { StatsSnapshot } from '../services/bf6-stats-history';
-import { combatHistoryChart, combatHistoryReadings, formatKdImpact, historyDateKey, type CombatReading, type KdHistoryPeriod } from './kd-history-chart';
+import { getDailyStatsHistory, type StatsSnapshot } from '../services/bf6-stats-history';
+import { combatHistoryChart, combatHistoryReadings, formatKdImpact, historyDateKey, weeklySummary, type CombatReading, type KdHistoryPeriod } from './kd-history-chart';
 
 @Component({
   selector: 'app-kd-history',
@@ -15,6 +15,17 @@ export class KdHistoryComponent implements AfterViewInit, OnDestroy {
   readonly closed = output<void>();
   readonly periods = [{ value: '30', label: '30 Tage' }, { value: 'year', label: '1 Jahr' }, { value: 'all', label: 'Alles' }] as const;
   readonly period = signal<KdHistoryPeriod>('30');
+  readonly week = computed(() => {
+    // The chart can include a live reading. Weekly totals use only published snapshots.
+    const summary = weeklySummary(getDailyStatsHistory(this.name()));
+    if (!summary) return null;
+    const range = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long', timeZone: 'Europe/Berlin' });
+    const minutes = summary.minutes;
+    return {
+      ...summary, dates: range.formatRange(summary.start, summary.end),
+      duration: minutes === null ? '—' : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min`,
+    };
+  });
   readonly month = signal<string | null>(null);
   readonly monthly = computed(() => this.period() !== '30' && this.month() === null);
   readonly combatReadings = computed(() => combatHistoryReadings(this.snapshots(), this.period(), this.month()));

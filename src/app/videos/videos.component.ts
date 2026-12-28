@@ -1,6 +1,7 @@
-import { Component, computed, inject, OnDestroy, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, effect, signal, ChangeDetectionStrategy, ElementRef, viewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { SQUAD_VIDEOS, SquadVideo } from '../data/videos';
+import { VideoLibrary } from './video-library';
+import { SquadVideo } from '../data/videos';
 
 @Component({
   selector: 'app-videos',
@@ -9,48 +10,51 @@ import { SQUAD_VIDEOS, SquadVideo } from '../data/videos';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './videos.component.css',
 })
-export class VideosComponent implements OnDestroy {
+export class VideosComponent {
   private readonly sanitizer = inject(DomSanitizer);
-  private readonly today = signal(this.localDate());
-  private midnightTimer?: ReturnType<typeof setTimeout>;
-  readonly videos = [...SQUAD_VIDEOS].reverse();
-  private readonly availableVideos = computed(() => this.videos.filter(video => this.isAvailable(video)));
-  private readonly selection = signal<SquadVideo | undefined>(undefined);
-  readonly selected = computed<SquadVideo | undefined>(() => this.selection() ?? this.availableVideos()[0]);
+  private readonly frame = viewChild<ElementRef<HTMLElement>>('frame');
+  private readonly mobile = window.matchMedia('(max-width:760px), (pointer:coarse)');
+  private readonly playRequested = signal(false);
+  readonly showPoster = computed(() => !this.playRequested() && this.mobile.matches);
+  readonly library = inject(VideoLibrary);
+  private readonly selection = signal(this.library.available().find(video => this.library.isNew(video)));
+  readonly selected = computed<SquadVideo | undefined>(() => this.selection() ?? this.library.available()[0]);
   readonly playerUrl = computed(() => {
     const video = this.selected();
     return video ? this.sanitizer.bypassSecurityTrustResourceUrl(
-      `https://www.youtube-nocookie.com/embed/${video.id}?playsinline=1&rel=0`,
+      `https://www.youtube-nocookie.com/embed/${video.id}?playsinline=1&rel=0${this.playRequested() ? '&autoplay=1' : ''}`,
     ) : null;
   });
 
   constructor() {
-    this.scheduleMidnightUpdate();
-  }
-
-  isAvailable(video: SquadVideo): boolean {
-    return !video.publishDate || video.publishDate < this.today();
+    effect(onCleanup => {
+      const frame = this.frame()?.nativeElement;
+      if (!frame) return;
+      // In Chromium device emulation a cross-origin frame can be rendered at
+      // a different pixel density from its container. Real HiDPI screens
+      // normally report matching densities and need no compensation.
+      const observer = new ResizeObserver(([entry]) => {
+        const pixels = entry.devicePixelContentBoxSize?.[0]?.inlineSize;
+        const width = entry.contentRect.width;
+        const expected = width * window.devicePixelRatio;
+        const scale = pixels && expected > pixels + 1 ? expected / pixels : 1;
+        frame.style.setProperty('--embed-size', `${scale * 100}%`);
+      });
+      observer.observe(frame);
+      onCleanup(() => observer.disconnect());
+    });
+    effect(() => {
+      const current = this.selected();
+      if (current) this.library.markSeen(current);
+    });
   }
 
   selectVideo(video: SquadVideo): void {
-    if (this.isAvailable(video)) this.selection.set(video);
-  }
-
-  ngOnDestroy(): void {
-    clearTimeout(this.midnightTimer);
-  }
-
-  private localDate(): string {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  }
-
-  private scheduleMidnightUpdate(): void {
-    const now = new Date();
-    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    this.midnightTimer = setTimeout(() => {
-      this.today.set(this.localDate());
-      this.scheduleMidnightUpdate();
-    }, midnight.getTime() - now.getTime());
+    if (!this.library.isAvailable(video)) return;
+    this.selection.set(video);
+    if (this.mobile.matches || this.showPoster()) {
+      this.playRequested.set(true);
+      this.frame()?.nativeElement.scrollIntoView({ block: 'nearest' });
+    }
   }
 }

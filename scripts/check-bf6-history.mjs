@@ -51,7 +51,7 @@ assert.deepEqual(getDailyStatsHistory('A', now), []);
 
 const chartSource = await readFile(new URL('../src/app/profile-card/kd-history-chart.ts', import.meta.url), 'utf8');
 const chartCompiled = ts.transpileModule(chartSource, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } }).outputText;
-const { kdHistoryChart, kdHistoryReadings, historyDateKey, combatHistoryReadings, combatHistoryChart, formatKdImpact, liveKdTrend } = await import(`data:text/javascript;base64,${Buffer.from(chartCompiled).toString('base64')}`);
+const { kdHistoryChart, kdHistoryReadings, historyDateKey, combatHistoryReadings, combatHistoryChart, formatKdImpact, liveKdTrend, weeklySummary } = await import(`data:text/javascript;base64,${Buffer.from(chartCompiled).toString('base64')}`);
 assert.deepEqual(kdHistoryChart([]).points, []);
 const single = kdHistoryChart([{ savedAt: '2026-10-01T10:00:00Z', values: initial }]);
 assert.equal(single.points[0].x, 360, 'One reading is centered');
@@ -87,6 +87,17 @@ assert.equal(kdHistoryReadings(yearReadings, 'year', null, new Date('2026-12-31T
 console.log('PASS shared daily history, comparisons, fallback, Berlin midnight/DST, selective legacy cleanup, K/D chart and period aggregation.');
 
 const counts = (savedAt, kills, deaths) => snapshot(savedAt, { ...initial, kills, deaths });
+const weekStart = counts('2026-10-23T22:30:00Z', 100, 50);
+const weekEnd = snapshot('2026-10-31T19:00:00Z', { ...initial, kills: 269, deaths: 105, hoursPlayed: 12.07, matchesPlayed: 543 });
+const summary = weeklySummary([weekStart, weekEnd]);
+assert.equal(historyDateKey(summary.start), '2026-10-25', 'Use Berlin calendar days across DST');
+assert.equal(summary.ratio, 169 / 55);
+assert.equal(summary.matches, 5);
+assert.equal(summary.minutes, 124);
+assert.equal(weeklySummary([weekEnd]), null);
+assert.equal(weeklySummary([weekStart, counts(weekEnd.savedAt, 110, 50)]).ratio, null);
+assert.equal(weeklySummary([weekStart, counts(weekEnd.savedAt, undefined, 60)]).kills, null);
+assert.equal(weeklySummary([weekStart, counts('2026-10-26T17:00:00Z', 10, 52), weekEnd]).kills, null);
 const combatSource = [
   counts('2026-09-30T21:00:00Z', 100, 50),
   counts('2026-10-01T21:00:00Z', 120, 60),

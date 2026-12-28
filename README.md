@@ -8,7 +8,13 @@ Die Battlefield-Historie lässt sich für öffentliche Profile öffnen.
 
 Im Menü **VIDEOS** stehen die YouTube-Shorts mit Vorschaubildern und einem eingebetteten Player im Hochformat zur Auswahl. Die Liste wird in `src/app/data/videos.ts` gepflegt: Neue Videos unten mit YouTube-ID und Titel ergänzen. Beim Öffnen wird das letzte verfügbare Video ausgewählt; „Coming soon“-Einträge werden übersprungen. Die Titel „Short 01“ bis „Short 10“ können dort durch eigene Beschreibungen ersetzt werden. Der Player verwendet `youtube-nocookie.com`; Vorschauen werden von YouTube geladen. Ob ein Video eingebettet abgespielt werden kann, hängt von seinen YouTube-Einstellungen ab. Jeder Clip hat zusätzlich einen Link zu YouTube.
 
-Die Seiten verwenden eine gemeinsame Garagenkulisse und Farbpalette; eine Auswahl alternativer Einsatzorte gibt es nicht mehr.
+Ein orangefarbener Punkt neben **VIDEOS** zeigt neu verfügbare Clips an. Beim ersten Besuch zählt nur der neueste verfügbare Clip als neu. Weitere neue Clips tragen in der Liste die Kennzeichnung „NEU“, bis sie im Player ausgewählt sind. Auch die automatische Vorauswahl zählt. Die Seite speichert die bekannten Video-IDs lokal unter `mv-seen-videos:v1`. Ohne Browserspeicher gilt der Status bis zum Neuladen. Clips mit `publishDate` werden ab Mitternacht am Folgetag (Ortszeit) freigeschaltet.
+
+Auf der Startseite erscheint nach dem Laden für fünf Sekunden „Neue Übertragung“, sofern neue Videos vorliegen. Das verbleibende Play-Symbol öffnet den neuesten noch nicht ausgewählten Clip. Bei Tastaturfokus oder mit dem Mauszeiger erscheint der Hinweis erneut.
+
+Auf schmalen Bildschirmen und Touchgeräten startet ein Tipp auf die große Vorschau oder eine Clip-Kachel das Video im eingebetteten Player. Die Videoseite selbst öffnet sich ohne automatische Wiedergabe. Bei niedrigen Fenstern scrollt der Player mit, damit die Clip-Auswahl erreichbar bleibt.
+
+Die Garage zeigt in der Clanübersicht und in der Desktop-Spieleransicht langsam schwebenden Staub und sanfte Lichtwechsel. Bei aktivierter Systemeinstellung für reduzierte Bewegung entfallen beide Effekte.
 
 ```sh
 npm install

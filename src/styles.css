@@ -693,3 +693,103 @@ button.clan-member { font-family:inherit; cursor:pointer; }
   .focus-content .focus-history-menu .focus-tile-copy { align-items:center; }
   .focus-content .focus-history-menu .focus-tile-copy strong { font-size:16px; }
 }
+
+.focus-topbar nav .new-videos { position:relative; }
+.video-alert {
+  position:absolute; z-index:3; top:clamp(24px,4vh,48px); right:max(4%,calc((100% - 1500px)/2));
+  display:flex; align-items:center; justify-content:flex-end; min-height:50px; padding:0 14px;
+  border:1px solid #ffc69066; border-left:3px solid #ff984b; background:#091518ed;
+  color:#edf4f1; box-shadow:0 4px 18px #0005; cursor:pointer; text-align:left;
+}
+.video-alert svg { color:#ffac68; }
+.video-alert-copy {
+  display:grid; gap:3px; width:0; overflow:hidden; white-space:nowrap;
+  font:500 13px/1.2 'Barlow',sans-serif;
+  animation:transmission 5s ease-in-out;
+}
+.video-alert-copy strong { color:#ffac68; font-size:11px; letter-spacing:1.3px; }
+.video-alert-copy strong::before {
+  content:''; display:inline-block; width:6px; height:6px; margin:0 7px 1px 0;
+  background:currentColor; border-radius:50%; box-shadow:0 0 7px #ff893a80;
+}
+.video-alert:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+.video-alert:focus-visible .video-alert-copy { animation:none; width:172px; }
+@media(hover:hover) {
+  .video-alert:hover .video-alert-copy { animation:none; width:172px; }
+}
+@keyframes transmission {
+  0%,92% { width:172px; }
+  100% { width:0; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .video-alert-copy { animation-timing-function:step-end; }
+}
+@media(max-width:760px) {
+  .video-alert { top:max(10px,env(safe-area-inset-top)); right:6%; }
+  .video-alert + .clan-intro { top:calc(max(10px,env(safe-area-inset-top)) + 58px); }
+}
+.new-videos::after {
+  content:''; position:absolute; left:calc(50% + 2.45em); top:calc(50% - .62em);
+  width:7px; height:7px; border-radius:50%; background:#ff984b; box-shadow:0 0 7px #ff893a80;
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .garage-air {
+    position:absolute; inset:0; overflow:hidden; pointer-events:none;
+  }
+  /* Locations relative to the uncropped 3:1 clan panorama. */
+  .garage-lights {
+    position:absolute; inset:0;
+    background:
+      radial-gradient(ellipse 4% 12% at 51% 29.5%,#fff5ceaa,#ffad5266 30%,transparent 100%),
+      radial-gradient(ellipse 3% 10% at 55.5% 33.3%,#ffe4ac99,#ffa24f55 35%,transparent 100%),
+      radial-gradient(ellipse 5% 17% at 53% 37%,#ffcc7b38,transparent);
+    animation:garage-light 6s ease-in-out -1s infinite;
+  }
+  .clan-picture .garage-air {
+    background:
+      radial-gradient(ellipse 6% 6% at 77% 46%,#ffbb6388,#ff762f55 40%,transparent),
+      radial-gradient(ellipse 4% 2% at 77% 55%,#ffb86955,transparent);
+    animation:garage-fire 2.7s ease-in-out infinite alternate;
+  }
+  .focus-scene .garage-air,.mobile-soldier-card .garage-air {
+    background:radial-gradient(ellipse at 62% 0%,#ffdc9b47,transparent 54%);
+    animation:garage-light 6s ease-in-out infinite;
+  }
+  .garage-air::before,.garage-air::after {
+    content:''; position:absolute; inset:-120px -70px;
+    background:
+      radial-gradient(circle at 32% 26%,#fff4d8 .7px,#ffdb9455 2px,transparent 4px),
+      radial-gradient(circle at 74% 69%,#ffe6c6 .5px,transparent 2.5px),
+      radial-gradient(circle at 9% 85%,#fff7dd .4px,transparent 2px),
+      radial-gradient(circle at 57% 13%,#fff7dc .3px,transparent 1.8px),
+      radial-gradient(circle at 47% 54%,#fff7dc99 .4px,transparent 3px);
+    background-size:343px 277px;
+    animation:garage-drift 8s linear -2s infinite;
+  }
+  .garage-air::after {
+    background-size:451px 353px;
+    animation:garage-drift 11s linear -7s infinite reverse;
+  }
+  @keyframes garage-fire {
+    0%,32%,76% { opacity:.64; }
+    17%,45%,100% { opacity:1; }
+    61% { opacity:.82; }
+  }
+  @keyframes garage-light {
+    0%,100% { opacity:.4; }
+    25%,34%,74% { opacity:1; }
+    29% { opacity:.22; }
+    53% { opacity:.6; }
+  }
+  @keyframes garage-drift {
+    0%,100% { opacity:0; }
+    16%,82% { opacity:.9; }
+    35% { transform:translate(28px,-36px); }
+    70% { transform:translate(39px,-79px); }
+    100% { transform:translate(57px,-110px); }
+  }
+  @media(max-width:760px) {
+    .focus-scene .garage-air { display:none; }
+  }
+}
