@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, effect, signal, ChangeDetectionStrategy, ElementRef, viewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { VideoLibrary } from './video-library';
@@ -6,6 +7,7 @@ import { SquadVideo } from '../data/videos';
 @Component({
   selector: 'app-videos',
   standalone: true,
+  imports: [DatePipe],
   templateUrl: './videos.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './videos.component.css',

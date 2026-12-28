@@ -24,7 +24,11 @@
       }
     </div>
     <div class="player-caption" aria-live="polite">
-      <div><span class="eyebrow">JETZT AUSGEWÄHLT</span><h2>{{ currentVideo.title }}</h2></div>
+      <div>
+        <span class="eyebrow">JETZT AUSGEWÄHLT</span>
+        <h2>{{ currentVideo.title }}</h2>
+        <time [attr.datetime]="currentVideo.addedOn">Hinzugefügt am {{ currentVideo.addedOn | date:'dd.MM.yyyy' }}</time>
+      </div>
       <a [href]="'https://www.youtube.com/shorts/' + currentVideo.id" target="_blank" rel="noopener noreferrer">Auf YouTube ansehen ↗</a>
     </div>
     <p class="embed-note">Der Player lädt Inhalte von YouTube. Falls ein Clip hier nicht abspielbar ist, öffne ihn direkt auf YouTube.</p>
@@ -38,10 +42,11 @@
       @for (video of library.videos; track video.id) {
         @let available = library.isAvailable(video);
         @let isNew = library.isNew(video);
+        @let addedDate = video.addedOn | date:'dd.MM.yyyy';
         <button type="button" class="clip" [class.selected]="selected()?.id === video.id"
           [disabled]="!available"
           [attr.aria-pressed]="selected()?.id === video.id"
-          [attr.aria-label]="(isNew ? 'Neu – ' : '') + video.title + (available ? ' ansehen' : ' – Coming soon')"
+          [attr.aria-label]="(isNew ? 'Neu – ' : '') + video.title + (available ? ' ansehen' : ' – Coming soon') + ', hinzugefügt am ' + addedDate"
           (click)="selectVideo(video)">
           <span class="thumbnail">
             <img [src]="'https://i.ytimg.com/vi/' + video.id + '/hqdefault.jpg'" alt="" loading="lazy" width="480" height="360">
@@ -52,7 +57,13 @@
             }
             <span class="clip-format" [class.new-clip]="isNew">{{ isNew ? 'NEU' : 'SHORT' }}</span>
           </span>
-          <span class="clip-caption"><strong>{{ video.title }}</strong><span>{{ !available ? 'COMING SOON' : selected()?.id === video.id ? 'AUSGEWÄHLT' : 'ANSEHEN ↗' }}</span></span>
+          <span class="clip-caption">
+            <span>
+              <strong>{{ video.title }}</strong>
+              <time [attr.datetime]="video.addedOn">Hinzugefügt am {{ addedDate }}</time>
+            </span>
+            <span class="clip-action">{{ !available ? 'COMING SOON' : selected()?.id === video.id ? 'AUSGEWÄHLT' : 'ANSEHEN ↗' }}</span>
+          </span>
         </button>
       }
     </div>
