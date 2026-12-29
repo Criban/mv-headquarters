@@ -1,6 +1,6 @@
 ﻿import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { catchError, defer, finalize, forkJoin, map, Observable, of, shareReplay, tap, throwError, timeout } from 'rxjs';
+import { catchError, combineLatest, defer, distinctUntilChanged, EMPTY, finalize, forkJoin, map, merge, Observable, of, shareReplay, switchMap, takeWhile, tap, throwError, timeout, timer } from 'rxjs';
 import { topWeapons, type WeaponStats } from './weapon-stats';
 import { parseAccuracy } from './accuracy';
 import { setSharedStatsHistory } from './bf6-stats-history';
@@ -36,19 +36,37 @@ export class Bf6StatsService {
     const attempt = (platform: 'ea' | 'pc') => this.fetchStats({ name }, platform).pipe(
       catchError(error => /^\d+$/.test(playerId ?? '') ? this.fetchStats({ playerid: playerId! }, platform) : throwError(() => error))
     );
-    const statsRequest = attempt('pc').pipe(
+    const live = attempt('pc').pipe(
       catchError(() => attempt('ea')),
-      catchError(() => this.http.get<Snapshot>('data/bf6-stats-snapshot.json').pipe(
-        timeout(5000),
-        map(snapshot => {
-          const player = snapshot.players[name];
-          if (!player || !Number.isFinite(Date.parse(player.capturedAt))) throw new Error('Kein gültiger Statistik-Abzug vorhanden.');
-          return { ...this.parseStats(player.response, player.profile), capturedAt: player.capturedAt, previousCapturedAt: player.previousCapturedAt, source: player.source };
-        })
-      )),
+      catchError(() => of(null))
+    );
+    const saved = defer(() => this.http.get<Snapshot>('data/bf6-stats-snapshot.json')).pipe(
+      timeout(5000),
+      map(snapshot => {
+        const player = snapshot.players[name];
+        if (!player || !Number.isFinite(Date.parse(player.capturedAt))) throw new Error('Kein gültiger Statistik-Abzug vorhanden.');
+        return { ...this.parseStats(player.response, player.profile), capturedAt: player.capturedAt, previousCapturedAt: player.previousCapturedAt, source: player.source };
+      }),
+      shareReplay({ bufferSize: 1, refCount: true })
+    );
+    // undefined previews the snapshot, null means all live attempts failed.
+    const preview = timer(5000).pipe(map(() => undefined));
+    const statsRequest = merge(preview, live).pipe(
+      takeWhile(result => result === undefined, true),
+      switchMap(result => {
+        if (result === undefined) return saved.pipe(catchError(() => EMPTY));
+        return result === null ? saved : of(result);
+      }),
+      distinctUntilChanged()
+    );
+    const request = combineLatest({ stats: statsRequest, history: this.history }).pipe(
+      map(({ stats }) => stats),
+      tap(stats => {
+        if (!stats.capturedAt) this.cache.set(key, { stats, expiresAt: Date.now() + this.cacheDuration });
+      }),
+      finalize(() => this.pending.delete(key)),
       shareReplay({ bufferSize: 1, refCount: false })
     );
-    const request = forkJoin({ stats: statsRequest, history: this.history }).pipe(map(({ stats }) => stats), tap(stats => { if (!stats.capturedAt) this.cache.set(key, { stats, expiresAt: Date.now() + this.cacheDuration }); }), finalize(() => this.pending.delete(key)), shareReplay({ bufferSize: 1, refCount: false }));
     this.pending.set(key, request);
     return request;
   }

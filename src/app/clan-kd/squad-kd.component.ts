@@ -1,6 +1,6 @@
 import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
+import { catchError, combineLatest, map, of, startWith, switchMap } from 'rxjs';
 import type { PlayerProfile } from '../profile-card/profile-card.component';
 import { Bf6StatsService } from '../services/bf6-stats.service';
 
@@ -34,7 +34,7 @@ export class SquadKdComponent {
   readonly state = toSignal(toObservable(this.players).pipe(
     switchMap(players => {
       if (players.length !== 2 || players.some(player => player.privateProfile)) return of<SquadKdState>({ status: 'error' });
-      return forkJoin(players.map(player => this.service.getStats(player.name, player.id))).pipe(
+      return combineLatest(players.map(player => this.service.getStats(player.name, player.id))).pipe(
         map((stats): SquadKdState => {
           if (stats.some(stat => stat.kills === null || stat.deaths === null)) return { status: 'error' };
           const kills = stats.reduce((sum, stat) => sum + stat.kills!, 0);

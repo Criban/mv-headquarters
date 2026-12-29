@@ -2,6 +2,7 @@ import '@angular/compiler';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, of, throwError } from 'rxjs';
+import { TestScheduler } from 'rxjs/testing';
 import ts from 'typescript';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, writeFile, unlink, rmdir } from 'node:fs/promises';
@@ -20,6 +21,23 @@ try {
   const { Bf6StatsService } = await import(pathToFileURL(path.join(temporary, 'bf6-stats.service.mjs')));
   const snapshot = JSON.parse(await readFile(path.join(root, 'public/data/bf6-stats-snapshot.json'), 'utf8'));
   const name = 'MV-8lackh4wk';
+  for (const missing of [false, true]) {
+    const scheduler = new TestScheduler(assert.deepEqual);
+    scheduler.run(({ cold }) => {
+      const http = { get(url) {
+        if (url.endsWith('history.json')) return of({ version: 2, players: {} });
+        if (url.endsWith('snapshot.json')) return missing ? throwError(() => new Error('Missing snapshot')) : of(snapshot);
+        if (url.includes('/profile/')) return of(snapshot.players[name].profile);
+        return cold('6000ms (a|)', { a: { infantryKillDeath: 3 } });
+      } };
+      const injector = Injector.create({ providers: [{ provide: HttpClient, useValue: http }] });
+      const service = runInInjectionContext(injector, () => new Bf6StatsService());
+      const events = [];
+      service.getStats(name).subscribe(stats => events.push([scheduler.now(), stats.capturedAt ?? stats.killDeath]));
+      scheduler.flush();
+      assert.deepEqual(events, missing ? [[6000, 3]] : [[5000, snapshot.players[name].capturedAt], [6000, 3]]);
+    });
+  }
   const parser = runInInjectionContext(Injector.create({ providers: [{ provide: HttpClient, useValue: {} }] }), () => new Bf6StatsService());
   const parseMatches = gameModeGroups => parser.parseStats({ infantryKillDeath: 2, matchesPlayed: 999, gameModes: [{ matches: 888 }], maps: [{ wins: 258, losses: 196 }], gameModeGroups }, {}).matchesPlayed;
   assert.equal(parseMatches([{ gamemodeName: 'Conquest', matches: 123 }, { gamemodeName: 'All', matches: 576 }]), 576);
@@ -72,7 +90,8 @@ try {
       assert.equal(result.killDeath, Number(snapshot.players[name].response.infantryKillDeath));
       assert.equal(result.shotsFired, Number(snapshot.players[name].response.weaponGroups.find(group => group.id === 'wp_temp').shotsFired));
       assert.equal(result.matchesPlayed, Number(snapshot.players[name].response.gameModeGroups.find(group => group.gamemodeName === 'All').matches));
-      assert.equal(result.revivesPerMatch, 1343 / 653);
+      const all = snapshot.players[name].response.gameModeGroups.find(group => group.gamemodeName === 'All');
+      assert.equal(result.revivesPerMatch, all.revives / all.matches);
       assert.ok(Number.isFinite(result.shotsFired));
       assert.ok(result.weapons.length > 0);
       assert.equal(result.capturedAt, mode === 'live' ? undefined : snapshot.players[name].capturedAt);
