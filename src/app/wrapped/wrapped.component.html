@@ -42,15 +42,15 @@
               <small>Beide Profile addiert</small>
             }
             @case (6) {
-              <h3><span>Criban</span> 8lackh4wk</h3>
+              <h3>8lackh4wk <span>Criban</span></h3>
               <div class="row kd">
-                <strong>{{kd[0].value}} <span>{{kd[0].delta}}</span></strong>
-                K/D
                 <strong>{{kd[1].value}} <span>{{kd[1].delta}}</span></strong>
+                K/D
+                <strong>{{kd[0].value}} <span>{{kd[0].delta}}</span></strong>
               </div>
               @for (r of rows; track r.label) {
-                <div class="row"><strong>{{r.left}}</strong>{{r.label}}<strong>{{r.right}}</strong></div>
-                <div class="bar"><div [style.width.%]="r.share"></div></div>
+                <div class="row"><strong>{{r.right}}</strong>{{r.label}}<strong>{{r.left}}</strong></div>
+                <div class="bar"><div [style.width.%]="100 - r.share"></div></div>
               }
             }
             @case (7) {
@@ -72,7 +72,7 @@
     </main>
     <div class="controls">
       <button [disabled]="!index()" (click)="go(index()-1)">← Zurück</button>
-      <button class="next" (click)="go((index()+1)%chapters.length)">{{index()===chapters.length-1?'Nochmal':index()===0?'Squad starten':'Weiter'}} →</button>
+      <button class="next" (click)="go((index()+1)%chapters.length)">{{index()===chapters.length-1?'Nochmal':index()===0?'Rückblick starten':'Weiter'}} →</button>
     </div>
   </div>
 </dialog>
