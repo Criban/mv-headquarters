@@ -35,7 +35,7 @@
             }
             @case (2) {
               <h2>{{rows[0].left}} <em>vs.</em> {{rows[0].right}}</h2><p>Ein Match Unterschied. Wer hat hier ohne den anderen gespielt?</p>
-              <small>Erfasste Matches · Criban / Blackhawk</small>
+              <small>Erfasste Matches · Criban / 8lackh4wk</small>
             }
             @case (3) {
               <small>Mindestens</small><h2>{{rows[2].total}}<br>Schüsse.</h2><p>Irgendjemand musste die Munitionskisten ja leeren.</p>
@@ -43,7 +43,7 @@
             }
             @case (6) {
               <small>Erfasste Spielwerte</small>
-              <h3><span>Criban</span> Blackhawk</h3>
+              <h3><span>Criban</span> 8lackh4wk</h3>
               @for (r of rows; track r.label) {
                 <div class="row"><strong>{{r.left}}</strong>{{r.label}}<strong>{{r.right}}</strong></div>
                 <div class="bar"><div [style.width.%]="r.share"></div></div>
@@ -51,7 +51,7 @@
             }
             @case (7) {
               <h3><span>Der eine sieht alles.</span><br>Der andere rennt trotzdem rein.</h3>
-              <p>Criban × Blackhawk<br>MV // Most Valuable</p>
+              <p>Criban × 8lackh4wk<br>MV // Most Valuable</p>
               <b>See you in 2027</b>
               <div class="actions"><button (click)="download()">Squad-Karte speichern ↓</button></div>
               @if (failed()) { <small>Bild konnte nicht geladen werden. Bitte erneut versuchen.</small> }

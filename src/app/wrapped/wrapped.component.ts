@@ -4,9 +4,9 @@ const squad = [
   { name: 'Criban', role: 'Aufklärer', image: 'criban', matches: 142, minutes: 3480, shots: 82385, kills: 1824, revives: 68,
     title: 'Die Augen des Squads.',
     quote: 'Du wusstest schon, wo der Gegner ist, bevor er selbst wusste, wo er hinwill.' },
-  { name: 'Blackhawk', role: 'Sturmsoldat', image: 'blackhawk', matches: 143, minutes: 3464, shots: 81991, kills: 2034, revives: 45,
+  { name: '8lackh4wk', role: 'Sturmsoldat', image: 'blackhawk', matches: 143, minutes: 3464, shots: 81991, kills: 2034, revives: 45,
     title: 'Die Speerspitze des Squads.',
-    quote: 'Während andere noch den Angriff planten, war Blackhawk schon mittendrin.' },
+    quote: 'Während andere noch den Angriff planten, war 8lackh4wk schon mittendrin.' },
 ];
 const metrics = [
   ['matches', 'Matches'], ['minutes', 'Spielzeit'], ['shots', 'Schüsse'],
@@ -26,7 +26,7 @@ export class WrappedComponent {
     const format = (n: number) => key === 'minutes' ? Math.floor(n/60) + ' h ' + String(n%60).padStart(2,'0') + ' min' : n.toLocaleString('de-DE');
     return { label, left: format(a), right: format(b), total: format(a+b), share: 100*a/(a+b) };
   });
-  readonly chapters = ['Start', 'Zeit an der Front', 'Unzertrennlich', 'Munition', 'Criban', 'Blackhawk', 'Duell', 'Finale'];
+  readonly chapters = ['Start', 'Zeit an der Front', 'Unzertrennlich', 'Munition', 'Criban', '8lackh4wk', 'Duell', 'Finale'];
   readonly index = signal(0);
   readonly player = computed(() => squad[this.index()-4]);
   readonly failed = signal(false);
@@ -85,7 +85,7 @@ export class WrappedComponent {
         ctx.fillText(s,540,y,980);
       };
       line('MV  //  WRAPPED 2026',610,74);
-      line('CRIBAN    ×    BLACKHAWK',680,42,'#82eaff');
+      line('CRIBAN    ×    8LACKH4WK',680,42,'#82eaff');
       this.rows.forEach((row,i) => line(row.total+'  '+row.label.toUpperCase(),790+i*72,40));
       line('MINDESTWERTE BEIDER PROFILE ADDIERT',1170,30,'#82eaff');
       line('SEE YOU IN 2027',1280,56,'#ffa362');
