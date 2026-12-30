@@ -22,6 +22,8 @@ Die kurz nach Mitternacht am 13.11.2026 erfassten Stände von MV-Criban und MV-8
 
 Der Criban-Stand vom 13.12.2026 um 07:42 Uhr Berliner Zeit wurde auf Wunsch des Betreibers dem 12.12. zugeordnet und ersetzt dessen älteren Tagesstand. Der zugeordnete Zeitpunkt ist 23:59:59.999 Uhr Berliner Zeit; der tatsächliche Abrufzeitpunkt bleibt hier dokumentiert.
 
+Nach dem GameTools-Ausfall ersetzen die am 30.12.2026 um 12:15:37 Uhr (MV-8lackh4wk) und 12:15:38 Uhr (MV-Criban) Berliner Zeit abgerufenen Werte die veralteten Stände vom 29.12. um 23:33 Uhr. Die jeweils drei zusätzlichen Partien zählen zum 29.12.2026 um 23:59:59.999 Uhr Berliner Zeit.
+
 ## Diagramm
 
 Im K/D-Verlauf unter „30 Tage“ zeigt der Wochenrückblick die sieben Berliner Kalendertage bis einschließlich des neuesten gespeicherten Tagesstands. Die Summen ergeben sich aus der Differenz zum Stand genau sieben Tage zuvor. Bei fehlendem Vergleichstag erscheint ein Hinweis. Fehlende Zwischenstände verhindern die Differenz der Gesamtzähler nicht. Fehlen einzelne Ausgangs- oder Endwerte oder fällt ein Zähler im Zeitraum, erscheint für die betroffene Kennzahl „—“. Die Wochen-K/D teilt die Kills der Woche durch die Deaths der Woche und bleibt bei null Deaths offen. Live-Werte und Ersatzabzüge fließen nicht in den Rückblick ein.
