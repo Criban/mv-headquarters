@@ -1,4 +1,4 @@
-<dialog #modal aria-label="MV Wrapped 2026"
+<dialog #modal aria-label="MV Wrapped 2026" (close)="onClose()"
   (keydown.arrowleft)="go(index()-1)" (keydown.arrowright)="go(index()+1)"
   (touchstart)="touch($event)" (touchend)="swipe($event)">
   <div class="story" [class.recon]="index()===4" [class.assault]="index()===5">

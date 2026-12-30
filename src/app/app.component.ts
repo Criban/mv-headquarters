@@ -1,4 +1,4 @@
-import { WrappedComponent } from './wrapped/wrapped.component';
+import { WrappedComponent, WRAPPED_ROUTE } from './wrapped/wrapped.component';
 import { afterNextRender, Component, computed, DestroyRef, HostListener, inject, Injector, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -36,6 +36,7 @@ export class AppComponent {
   @HostListener('window:hashchange')
   syncRoute(): void {
     const hash = this.document.defaultView?.location.hash;
+    if (hash === WRAPPED_ROUTE || (!hash && this.focusOpen())) return;
     this.view.set(hash === '#/videos' ? 'videos' : 'clan');
     this.focusOpen.set(false);
     this.closeHistory();

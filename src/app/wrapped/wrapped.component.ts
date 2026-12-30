@@ -1,4 +1,7 @@
-import { Component, ElementRef, viewChild, signal, computed } from '@angular/core';
+import { afterNextRender, Component, ElementRef, HostListener, viewChild, signal, computed } from '@angular/core';
+
+export const WRAPPED_ROUTE = '#/wrapped-2026';
+
 // Recorded BF6 increases through Dec 29, not full-year totals. See README for baselines.
 const squad = [
   { name: 'Criban', role: 'Aufklärer', image: 'criban', matches: 142, minutes: 3480, shots: 82385, kills: 1824, revives: 68,
@@ -40,9 +43,34 @@ export class WrappedComponent {
   readonly failed = signal(false);
   private start?: Touch;
 
+  constructor() {
+    afterNextRender(() => this.syncRoute());
+  }
+
   open(index = 0) {
-    this.go(index);
-    this.modal().nativeElement.showModal();
+    history.pushState({ wrappedStart: index }, '', WRAPPED_ROUTE);
+    this.syncRoute();
+  }
+
+  @HostListener('window:hashchange')
+  syncRoute() {
+    const dialog = this.modal().nativeElement;
+    if (location.hash === WRAPPED_ROUTE) {
+      this.go(history.state?.wrappedStart ?? 0);
+      dialog.showModal();
+    } else {
+      dialog.close();
+    }
+  }
+
+  onClose() {
+    if (location.hash !== WRAPPED_ROUTE || this.modal().nativeElement.open) return;
+    if (history.state?.wrappedStart != null) {
+      history.back();
+    } else {
+      // A shared link has no in-app entry to return to.
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
   }
   go(index: number) {
     if (index < 0 || index >= this.chapters.length) return;
