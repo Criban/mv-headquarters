@@ -69,3 +69,9 @@ Dateien, automatische Speicherung und Diagramm: [Historie](docs/history.md). Ein
 Die Clanübersicht ist die Startseite und auch unter `#/clan` erreichbar. Ein Klick auf einen aktiven Spieler öffnet seine Fokusansicht innerhalb derselben Seite mit einer kurzen Kamerafahrt und Überblendung; bei reduzierter Bewegung entfällt die Animation; „Übersicht“ im Menü führt zur Clanübersicht zurück. Die Übersicht zeigt die K/D und bei vergleichbaren Live-Daten den Trendpfeil. Gespeicherte Abzüge sind mit Datum und Uhrzeit gekennzeichnet. K/D, Spielzeit und Matches zeigen bei verfügbaren Live-Daten ihre Änderung zum letzten gespeicherten Tag vor heute; die K/D zeigt zusätzlich den Trend des letzten vergleichbaren Tagessegments. Ersatzdaten und fehlende Vergleichswerte erhalten keine Änderungsanzeige. Die Battlefield-Historie zeigt neueste Spiele zuerst und ergänzt BF6 mit verfügbaren aktuellen Werten; Ersatzdaten und unvollständige Summen werden gekennzeichnet.
 
 Die Squad-K/D auf der Startseite umfasst Blackhawk und Criban: Ihre Spieler-Kills werden addiert und durch ihre gemeinsamen Deaths geteilt. Fehlen dafür Werte, ist die Squad-K/D nicht verfügbar. Verwendete gespeicherte Abzüge werden je Spieler mit Datum und Uhrzeit gekennzeichnet.
+
+## Wrapped 2026
+
+In der Garage startet **Wrapped 2026** den Squad-Rückblick. Im Fokusmenü öffnet **Wrapped** das Kapitel des ausgewählten Spielers. Mit Pfeiltasten, Wischen oder den Kapitelmarken navigieren, mit Escape schließen. Im Finale lässt sich die Squad-Karte als PNG speichern.
+
+Die Redaktion verwendet feste Differenzen aus der BF6-Historie bis 29.12.2026 für Matches, Spielzeit und Schüsse ab 02.10., Kills ab 24.10. und Wiederbelebungen ab 16.11. Summen zählen beide Profile einzeln, auch bei gemeinsamen Matches. Mangels Jahresanfangsstand sind dies Mindestwerte für 2026. Profilgesamtstände sind ausgeschlossen. Die Rollen stammen von den Spielern. Spätere Abzüge verändern das Wrapped nicht.

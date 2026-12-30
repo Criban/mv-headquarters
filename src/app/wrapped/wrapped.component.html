@@ -1,0 +1,74 @@
+<dialog #modal aria-label="MV Wrapped 2026"
+  (keydown.arrowleft)="go(index()-1)" (keydown.arrowright)="go(index()+1)"
+  (touchstart)="touch($event)" (touchend)="swipe($event)">
+  <div class="story" [class.recon]="index()===4" [class.assault]="index()===5">
+    <header>
+      <b>MV // WRAPPED 2026</b>
+      <button (click)="modal.close()" aria-label="Wrapped schließen">✕</button>
+    </header>
+    <nav aria-label="Kapitel" class="progress">
+      @for (name of chapters; track name) {
+        <button [attr.aria-label]="name" [attr.aria-current]="$index===index() ? 'step':null"
+          [class.done]="$index<=index()" (click)="go($index)"></button>
+      }
+    </nav>
+    <main aria-live="polite">
+      @for (i of [index()]; track i) {
+        <div class="scene" aria-hidden="true">
+          @if (player(); as p) {
+            <img [src]="'images/focus/'+p.image+'-panorama.webp'" alt="">
+            <i></i>
+          } @else if (i===chapters.length-1) {
+            @for (op of players; track op.name) { <img class="half" [src]="'images/focus/'+op.image+'-panorama.webp'" alt=""> }
+          } @else { <img class="squad" src="images/focus/clan-panorama-action.webp" alt=""> }
+        </div>
+        <article [class.dense]="i===6">
+          <b>0{{i+1}} / 0{{chapters.length}} &nbsp; // &nbsp; {{player()?.role || chapters[i]}}</b>
+          @switch (i) {
+            @case (0) {
+              <h2><span>Aufklärung</span><br>trifft auf <em>Angriff.</em></h2>
+              <p>Zwei Spieler. Ein Squad. Unzählige Gefechte.</p>
+            }
+            @case (1) {
+              <small>Mindestens</small><h2>{{rows[1].total}}</h2><p>Fast fünf Tage Battlefield. Schlaf wird überbewertet.</p>
+              <small>Spielzeit beider Profile addiert</small>
+            }
+            @case (2) {
+              <h2>{{rows[0].left}} <em>vs.</em> {{rows[0].right}}</h2><p>Ein Match Unterschied. Wer hat hier ohne den anderen gespielt?</p>
+              <small>Erfasste Matches · Criban / Blackhawk</small>
+            }
+            @case (3) {
+              <small>Mindestens</small><h2>{{rows[2].total}}<br>Schüsse.</h2><p>Irgendjemand musste die Munitionskisten ja leeren.</p>
+              <small>Beide Profile addiert</small>
+            }
+            @case (6) {
+              <small>Erfasste Spielwerte</small>
+              <h3><span>Criban</span> Blackhawk</h3>
+              @for (r of rows; track r.label) {
+                <div class="row"><strong>{{r.left}}</strong>{{r.label}}<strong>{{r.right}}</strong></div>
+                <div class="bar"><div [style.width.%]="r.share"></div></div>
+              }
+            }
+            @case (7) {
+              <h3><span>Der eine sieht alles.</span><br>Der andere rennt trotzdem rein.</h3>
+              <p>Criban × Blackhawk<br>MV // Most Valuable</p>
+              <b>See you in 2027</b>
+              <div class="actions"><button (click)="download()">Squad-Karte speichern ↓</button></div>
+              @if (failed()) { <small>Bild konnte nicht geladen werden. Bitte erneut versuchen.</small> }
+            }
+            @default {
+              @if (player(); as p) {
+                <h2>{{p.name}}</h2><b>{{p.title}}</b><p>{{p.quote}}</p>
+                <strong>Mindestens {{p.kills.toLocaleString('de-DE')}} Kills</strong>
+              }
+            }
+          }
+        </article>
+      }
+    </main>
+    <div class="controls">
+      <button [disabled]="!index()" (click)="go(index()-1)">← Zurück</button>
+      <button class="next" (click)="go((index()+1)%chapters.length)">{{index()===chapters.length-1?'Nochmal':index()===0?'Squad starten':'Weiter'}} →</button>
+    </div>
+  </div>
+</dialog>

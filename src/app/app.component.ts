@@ -1,3 +1,4 @@
+import { WrappedComponent } from './wrapped/wrapped.component';
 import { afterNextRender, Component, computed, DestroyRef, HostListener, inject, Injector, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -16,7 +17,7 @@ const LAST_SOLDIER_KEY = 'mv-last-soldier';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ProfileCardComponent, VideosComponent, BattlefieldHistoryComponent, ClanKdComponent, SquadKdComponent],
+  imports: [WrappedComponent, ProfileCardComponent, VideosComponent, BattlefieldHistoryComponent, ClanKdComponent, SquadKdComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app.component.html',
 })

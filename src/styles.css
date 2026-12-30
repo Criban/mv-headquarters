@@ -793,3 +793,27 @@ button.clan-member { font-family:inherit; cursor:pointer; }
     .focus-scene .garage-air { display:none; }
   }
 }
+
+body:has(app-wrapped dialog[open]) { overflow:hidden; }
+.wrapped-launch {
+  position:absolute; z-index:3; top:clamp(24px,4vh,48px); left:50%; transform:translateX(-50%);
+  min-height:46px; padding:0 18px; border:1px solid #ffa55c99; border-left:3px solid #ffa55c;
+  background:#061118ed; color:#ffb67d; cursor:pointer; font:700 16px 'Barlow Condensed',sans-serif; letter-spacing:.09em;
+}
+.wrapped-launch:hover { background:#ffa55c; color:#071119; }
+.focus-topbar nav .wrapped-link { color:#ffb67d; }
+@media(prefers-reduced-motion:no-preference) {
+  .wrapped-launch { animation:wrapped-pulse 2s ease-in-out infinite alternate; }
+  @keyframes wrapped-pulse { to { box-shadow:0 0 22px #ff832944; } }
+}
+@media(max-width:760px) {
+  .focus-topbar nav.with-wrapped { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .focus-topbar nav.with-wrapped button { font-size:12px; }
+  .wrapped-launch { top:max(10px,env(safe-area-inset-top)); left:6%; transform:none; padding:0 9px; font-size:13px; }
+  .clan-menu .clan-intro { top:calc(max(10px,env(safe-area-inset-top)) + 58px); }
+}
+@media(max-width:410px) {
+  .clan-menu .video-alert { padding:0 6px; }
+  .clan-menu .video-alert-copy { max-width:110px; font-size:10px; }
+  .clan-menu .video-alert-copy strong { font-size:9px; letter-spacing:0; }
+}
