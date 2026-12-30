@@ -2,10 +2,10 @@ import { Component, ElementRef, viewChild, signal, computed } from '@angular/cor
 // Recorded BF6 increases through Dec 29, not full-year totals. See README for baselines.
 const squad = [
   { name: 'Criban', role: 'Aufklärer', image: 'criban', matches: 142, minutes: 3480, shots: 82385, kills: 1824, revives: 68,
-    title: 'Die Augen des Squads.',
+    kdStart: 2.02, kdEnd: 2.06, title: 'Die Augen des Squads.',
     quote: 'Du wusstest schon, wo der Gegner ist, bevor er selbst wusste, wo er hinwill.' },
   { name: '8lackh4wk', role: 'Sturmsoldat', image: 'blackhawk', matches: 143, minutes: 3464, shots: 81991, kills: 2034, revives: 45,
-    title: 'Die Speerspitze des Squads.',
+    kdStart: 2.67, kdEnd: 2.64, title: 'Die Speerspitze des Squads.',
     quote: 'Während andere noch den Angriff planten, war 8lackh4wk schon mittendrin.' },
 ];
 const metrics = [
@@ -21,6 +21,14 @@ const metrics = [
 export class WrappedComponent {
   readonly modal = viewChild.required<ElementRef<HTMLDialogElement>>('modal');
   readonly players = squad;
+  readonly kd = squad.map(({ kdStart, kdEnd }) => {
+    const change = Math.round(kdEnd * 100) - Math.round(kdStart * 100);
+    const format = (value: number) => value.toLocaleString('de-DE', { minimumFractionDigits: 2 });
+    return {
+      value: format(kdEnd),
+      delta: (change > 0 ? '↑ +' : change < 0 ? '↓ −' : '±') + format(Math.abs(change) / 100),
+    };
+  });
   readonly rows = metrics.map(([key, label]) => {
     const [a,b] = squad.map(p => p[key]);
     const format = (n: number) => key === 'minutes' ? Math.floor(n/60) + ' h ' + String(n%60).padStart(2,'0') + ' min' : n.toLocaleString('de-DE');

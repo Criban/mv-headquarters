@@ -42,8 +42,12 @@
               <small>Beide Profile addiert</small>
             }
             @case (6) {
-              <small>Erfasste Spielwerte</small>
               <h3><span>Criban</span> 8lackh4wk</h3>
+              <div class="row kd">
+                <strong>{{kd[0].value}} <span>{{kd[0].delta}}</span></strong>
+                K/D
+                <strong>{{kd[1].value}} <span>{{kd[1].delta}}</span></strong>
+              </div>
               @for (r of rows; track r.label) {
                 <div class="row"><strong>{{r.left}}</strong>{{r.label}}<strong>{{r.right}}</strong></div>
                 <div class="bar"><div [style.width.%]="r.share"></div></div>

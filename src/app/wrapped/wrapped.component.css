@@ -35,6 +35,8 @@ small { display:block; margin:14px 0 5px; font-size:14px; color:#d5e4ed; }
 .actions { justify-content:start; margin-top:24px; }
 .row { margin:16px 0 6px; font-size:14px; }
 .row strong { font-size:20px; }
+.kd span { font-size:.8em; white-space:nowrap; }
+.kd strong:last-child span { color:var(--tone); }
 .bar { background:#ff9657; animation:grow .8s both; }
 .bar div { background:var(--blue); height:5px; }
 @keyframes grow { from { transform:scaleX(0); } }
