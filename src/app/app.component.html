@@ -17,12 +17,11 @@
     <header class="focus-topbar">
       <div class="focus-topbar-inner">
         <a class="focus-brand" href="./"><b><img src="images/mv-mark.svg" alt="MV" width="112" height="48"></b><span>HEADQUARTERS</span></a>
-        <nav aria-label="Fokusmenü" class="with-wrapped">
+        <nav aria-label="Fokusmenü">
           <button type="button" (click)="openMainView('clan')">ÜBERSICHT</button>
           <span aria-current="page">SPIELER</span>
           <button type="button" (click)="openMainView('videos')" [class.new-videos]="videoLibrary.hasNew()"
             [attr.aria-label]="videoLibrary.hasNew() ? 'Videos – neue Clips verfügbar' : null">VIDEOS</button>
-          <button type="button" class="wrapped-link" (click)="wrapped.open(selected() === 0 ? 5 : 4)">WRAPPED</button>
         </nav>
       </div>
     </header>
@@ -64,7 +63,6 @@
         </button>
       }
       <div class="clan-intro"><div><p class="eyebrow">MV / HEADQUARTERS</p><h1>MOST VALUABLE</h1><p class="clan-intro-detail">BATTLEFIELD</p><app-squad-kd [players]="squadPlayers" /></div></div>
-      <button type="button" class="wrapped-launch" (click)="wrapped.open()">WRAPPED 2026 ↗</button>
       <div class="clan-stage">
         <div class="clan-picture">
           <span class="garage-air" aria-hidden="true"><i class="garage-lights"></i></span>
@@ -108,4 +106,4 @@
   <footer><span><b>MV</b> / BATTLEFIELD COMMUNITY</span><span>Inoffizielles Fanprojekt · Nicht mit EA oder DICE verbunden.</span></footer>
 </div>
 }
-<app-wrapped #wrapped />
+<app-wrapped />
