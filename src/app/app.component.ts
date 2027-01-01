@@ -12,6 +12,7 @@ import { BattlefieldHistoryComponent } from './battlefield-history/battlefield-h
 import { ClanKdComponent } from './clan-kd/clan-kd.component';
 import { SquadKdComponent } from './clan-kd/squad-kd.component';
 
+const VIDEOS_ROUTE = '#/videos';
 const LAST_SOLDIER_KEY = 'mv-last-soldier';
 
 @Component({
@@ -28,18 +29,37 @@ export class AppComponent {
   readonly loaderVisible = signal(true);
   readonly clanOpening = signal(true);
   readonly focusOpen = signal(false);
+  private readonly homeTitle = this.document.title;
   readonly focusPortraits = [
-    { src: 'images/focus/blackhawk-panorama.webp', alt: 'Blackhawk steht mit Gewehr in der Garage.' },
-    { src: 'images/focus/criban-panorama.webp', alt: 'Criban steht mit Gewehr in der Garage.' },
+    { route: '#/spieler/blackhawk', title: 'Blackhawk', src: 'images/focus/blackhawk-panorama.webp', alt: 'Blackhawk steht mit Gewehr in der Garage.' },
+    { route: '#/spieler/criban', title: 'Criban', src: 'images/focus/criban-panorama.webp', alt: 'Criban steht mit Gewehr in der Garage.' },
   ];
 
   @HostListener('window:hashchange')
   syncRoute(): void {
-    const hash = this.document.defaultView?.location.hash;
-    if (hash === WRAPPED_ROUTE || (!hash && this.focusOpen())) return;
-    this.view.set(hash === '#/videos' ? 'videos' : 'clan');
-    this.focusOpen.set(false);
+    const win = this.document.defaultView;
+    if (!win) return;
+    const hash = win.location.hash;
+    if (hash === WRAPPED_ROUTE) return;
+
+    const index = this.focusPortraits.findIndex(player => player.route === hash);
+    const videos = hash === VIDEOS_ROUTE;
+    if (hash && !videos && index < 0) {
+      win.history.replaceState(null, '', win.location.pathname + win.location.search);
+    }
     this.closeHistory();
+    if (index >= 0) this.selected.set(index);
+    this.focusOpen.set(index >= 0);
+    this.view.set(index >= 0 ? 'squad' : videos ? 'videos' : 'clan');
+    const title = videos ? 'Videos' : this.focusPortraits[index]?.title;
+    this.document.title = title ? title + ' | MV Headquarters' : this.homeTitle;
+  }
+
+  private navigate(hash: string): void {
+    const win = this.document.defaultView;
+    if (!win || win.location.hash === hash) return;
+    win.history.pushState(null, '', hash || win.location.pathname + win.location.search);
+    this.syncRoute();
   }
   skipToMain(event: Event): void { event.preventDefault(); this.document.getElementById('main')?.focus(); }
   private transitionSequence = 0;
@@ -105,19 +125,12 @@ export class AppComponent {
     track.scrollTo({ left: next * track.clientWidth, behavior: reducedMotion ? 'instant' : 'smooth' });
   }
   openSelectedPlayer(): void {
-    const window = this.document.defaultView;
-    if (window?.location.hash) {
-      window.history.pushState(null, '', window.location.pathname + window.location.search);
-    }
     this.selectSoldier(this.selected());
   }
   openMainView(view: 'clan' | 'videos'): void {
     const returnToClan = this.focusOpen() && view === 'clan';
     const update = () => {
-      this.focusOpen.set(false);
-      this.view.set(view);
-      this.closeHistory();
-      if (this.document.defaultView) this.document.defaultView.location.hash = view === 'clan' ? '' : '#/videos';
+      this.navigate(view === 'clan' ? '' : VIDEOS_ROUTE);
       afterNextRender(() => {
         const mobile = this.document.defaultView?.matchMedia('(max-width: 760px)').matches;
         const track = mobile && returnToClan ? this.document.querySelector<HTMLElement>('.mobile-clan-track') : null;
@@ -154,7 +167,6 @@ export class AppComponent {
     const openingTimeout = setTimeout(() => this.clanOpening.set(false), 7000);
     this.destroyRef.onDestroy(() => clearTimeout(loaderTimeout));
     this.destroyRef.onDestroy(() => clearTimeout(openingTimeout));
-    this.syncRoute();
     try {
       const savedName = this.document.defaultView?.localStorage.getItem(LAST_SOLDIER_KEY);
       const savedIndex = this.players.findIndex(player => player.name === savedName && !player.inactive);
@@ -163,6 +175,7 @@ export class AppComponent {
       }
     } catch { /* Keep the default when browser storage is unavailable. */ }
     if (this.selected() >= this.focusPortraits.length) this.selected.set(0);
+    this.syncRoute();
     removeLegacyStatsHistory();
     for (const player of this.players.filter(player => !player.privateProfile)) {
       this.statsService.getStats(player.name, player.id).pipe(
@@ -179,8 +192,7 @@ export class AppComponent {
     if (index >= this.focusPortraits.length) return;
     const opening = !this.focusOpen();
     const update = () => {
-      this.closeHistory(); this.selected.set(index); this.view.set('squad');
-      this.focusOpen.set(true);
+      this.navigate(this.focusPortraits[index].route);
       if (opening) afterNextRender(() => this.document.getElementById('main')?.focus({ preventScroll: true }), { injector: this.injector });
     };
     if (rememberSelection) {

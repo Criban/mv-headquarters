@@ -2,7 +2,7 @@
 
 Persönliche, responsive Battlefield-Fanseite für den Clan MV als interaktives Spielmenü. Die Clanübersicht ist der menüfreie Einstieg und zeigt Blackhawk und Criban bei der Einsatzvorbereitung in der Garage; beide öffnen per Klick oder Tastatur ihre Fokusansicht. KingCoffee und 54bI44 sind im Hintergrund zu sehen und nicht auswählbar. Videos sind über das Menü der Fokusansicht erreichbar.
 
-Die Battlefield-Historie lässt sich für öffentliche Profile öffnen.
+Die Spielerprofile sind direkt über `#/spieler/blackhawk` und `#/spieler/criban` erreichbar. Die Battlefield-Historie öffnet sich im jeweiligen öffentlichen Profil und behält dessen URL. Alle Clips teilen sich die Adresse `#/videos`. Unbekannte Routen führen zur Garage.
 
 ## Lokal starten
 
